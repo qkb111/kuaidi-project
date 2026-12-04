@@ -17,7 +17,12 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+
+const require = createRequire(import.meta.url);
+// 与网页共用同一份识别引擎（移植自 PickupCodeGrabber，MIT）
+const pickupParser = require('../js/pickup-parser.js');
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 
@@ -158,7 +163,33 @@ function normalize(raw) {
   };
 }
 
-function parseItems(body, contentType) {
+const PLATFORM_SOURCE = {
+  cainiao: '菜鸟驿站',
+  jd: '京东',
+  sf: '顺丰',
+  fengchao: '丰巢',
+  pdd: '拼多多',
+  douyin: '抖音',
+  other: '通知文本',
+};
+
+function parseItems(body, contentType, format) {
+  // 原文模式：iOS 快捷指令把整条通知文本发过来，服务端用同一套引擎解析
+  if (format === 'text') {
+    const codes = pickupParser.extractCodes(body);
+    if (!codes.length) return [];
+    const platform = pickupParser.detectPlatform(body);
+    const place = pickupParser.extractPlace(body);
+    const now = Date.now();
+    return codes.map((code, index) => ({
+      code,
+      source: PLATFORM_SOURCE[platform] || PLATFORM_SOURCE.other,
+      place: place === '—' ? '' : place,
+      receivedAt: now + index,
+      status: 'PENDING',
+    }));
+  }
+
   if (contentType.includes('application/json')) {
     try {
       const parsed = JSON.parse(body);
@@ -194,7 +225,7 @@ function broadcast(record) {
 function handleIngest(req, res, url) {
   return readBody(req)
     .then((body) => {
-      const items = parseItems(body, String(req.headers['content-type'] || ''));
+      const items = parseItems(body, String(req.headers['content-type'] || ''), url.searchParams.get('format'));
       if (items === null) return sendJson(res, 400, { ok: false, error: '无法解析请求体' });
 
       let accepted = 0;

@@ -18,6 +18,22 @@
       .notify-form label { display: grid; gap: 6px; color: var(--muted); font-size: 10px; }
       .notify-form input { width: 100%; padding: 11px 12px; border: 1px solid var(--line-strong); border-radius: 11px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 12px; outline: none; }
       .notify-form input:focus { border-color: var(--blue); }
+      .notify-textarea {
+        width: 100%;
+        min-height: 96px;
+        margin-bottom: 10px;
+        padding: 11px 12px;
+        border: 1px solid var(--line-strong);
+        border-radius: 11px;
+        background: var(--surface-2);
+        color: var(--text);
+        font: inherit;
+        font-size: 12px;
+        line-height: 1.6;
+        resize: vertical;
+        outline: none;
+      }
+      .notify-textarea:focus { border-color: var(--blue); }
       .notify-list { display: grid; gap: 10px; }
       .notify-item { padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .03); }
       .notify-item-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -71,6 +87,18 @@
         </article>
 
         <article class="detail-card">
+          <p class="detail-kicker">手动 / 粘贴</p>
+          <h2>识别通知文本</h2>
+          <textarea class="notify-textarea" id="pickupText" rows="4"
+            placeholder="把短信或通知全文粘贴到这里，例如：&#10;【菜鸟驿站】您有包裹到站，取件码为 2-3-05025，请及时领取"></textarea>
+          <button class="wide-action" id="parsePickup" type="button">识别并添加</button>
+          <p class="long-note">
+            识别引擎移植自开源项目 PickupCodeGrabber（MIT），iPhone 和安卓都能直接用；
+            没有配置中继时，识别结果只保存在本机。
+          </p>
+        </article>
+
+        <article class="detail-card">
           <p class="detail-kicker">来自手机通知</p>
           <h2>实时取件码</h2>
           <div class="notify-list" id="notifyList">
@@ -86,6 +114,7 @@
     </div>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="js/pickup-parser.js"></script>
     <script src="js/notify-sync.js"></script>
   </body>
 </html>

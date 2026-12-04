@@ -112,6 +112,17 @@ try {
   assert.equal(linesBody.accepted, 2);
   assert.equal(linesBody.total, 3);
 
+  // 5.5 原文模式：整条通知文本交给服务端解析（iOS 快捷指令用）
+  const raw = await fetch(`${base}/api/ingest?format=text`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain; charset=utf-8', Authorization: `Bearer ${TOKEN}` },
+    body: '【丰巢】凭22-2-3579到华润万家旁丰巢柜取件',
+  });
+  const rawBody = await raw.json();
+  assert.equal(rawBody.accepted, 1);
+  assert.deepEqual(rawBody.added, ['22-2-3579']);
+  assert.equal(rawBody.total, 4);
+
   // 6. SSE：先收 snapshot，再收新推送
   const ac = new AbortController();
   const stream = await fetch(`${base}/api/stream?token=${encodeURIComponent(TOKEN)}`, {
@@ -124,7 +135,7 @@ try {
 
   const snapshot = await readEvent(reader, state);
   assert.equal(snapshot.event, 'snapshot');
-  assert.equal(snapshot.data.records.length, 3);
+  assert.equal(snapshot.data.records.length, 4);
 
   const pushed = await postJson({
     items: [{ code: 'M-2-5341', source: '京东', place: '北区快递柜', receivedAt: 1763000003000 }],
@@ -151,9 +162,9 @@ try {
   // 8. 持久化文件已写入
   const { readFileSync } = await import('node:fs');
   const saved = JSON.parse(readFileSync(path.join(dataDir, 'records.json'), 'utf8'));
-  assert.equal(saved.length, 4);
+  assert.equal(saved.length, 5);
 
-  console.log('relay smoke test: 8/8 passed');
+  console.log('relay smoke test: 9/9 passed');
 } finally {
   child.kill();
   rmSync(dataDir, { recursive: true, force: true });

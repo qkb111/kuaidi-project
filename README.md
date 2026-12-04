@@ -50,6 +50,17 @@ python -m http.server 8000
 - 网页入口：[notify.html](notify.html)
 - 中继服务、手机端桥接与部署说明：[relay/README.md](relay/README.md)
 
+### 取件码识别引擎
+
+`js/pickup-parser.js` 移植自 PickupCodeGrabber（MIT），规则版本 v14，包含上游的四层判定
+（锚点 / 凭字 / 夹取 / 评分兜底）、语义排除和地点提取。
+
+- 网页「通知同步」页可以直接粘贴短信或通知全文识别；
+- relay 支持 `POST /api/ingest?format=text`，把原文交给服务端用同一套引擎解析（适合 iOS 快捷指令）；
+- 回归测试：`node test/pickup-parser.test.mjs`（49 条，与上游黄金用例一致）；
+- 兼容性：用到正则 lookbehind，需要 Safari 16.4+ / 现代 Chrome、Edge、Firefox；
+- 版权与许可：[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
 ## 协作规则（摘要）
 
 1. **只改自己负责的页面**，比如同学 A 只动 `pickup.html`。

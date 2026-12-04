@@ -21,6 +21,8 @@
   const emptyEl = document.getElementById('notifyEmpty');
   const urlInput = document.getElementById('relayUrl');
   const tokenInput = document.getElementById('relayToken');
+  const textInput = document.getElementById('pickupText');
+  const parseButton = document.getElementById('parsePickup');
 
   let source = null;
 
@@ -196,6 +198,78 @@
     localStorage.setItem(RELAY_KEY, JSON.stringify({ url, token }));
     connect();
   });
+
+  const PLATFORM_SOURCE = {
+    cainiao: '菜鸟驿站',
+    jd: '京东',
+    sf: '顺丰',
+    fengchao: '丰巢',
+    pdd: '拼多多',
+    douyin: '抖音',
+    other: '通知同步',
+  };
+
+  function showToast(message) {
+    const toast = document.getElementById('toast');
+    if (!toast) return;
+    toast.textContent = message;
+    toast.classList.add('visible');
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => toast.classList.remove('visible'), 2200);
+  }
+
+  function pushToRelay(records) {
+    const config = readJson(RELAY_KEY, null);
+    if (!config || !config.url || !config.token) return;
+    fetch(`${config.url.replace(/\/+$/, '')}/api/ingest`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${config.token}`,
+      },
+      body: JSON.stringify({ items: records }),
+    }).catch(() => {
+      /* 中继离线时保留本地记录，下次可再识别 */
+    });
+  }
+
+  function handleManualParse() {
+    const text = (textInput?.value || '').trim();
+    if (!text) {
+      showToast('先粘贴一段通知文本');
+      return;
+    }
+    if (!window.PickupParser) {
+      showToast('识别引擎未加载');
+      return;
+    }
+
+    const codes = window.PickupParser.extractCodes(text);
+    if (!codes.length) {
+      showToast('没有识别到取件码');
+      return;
+    }
+
+    const platform = window.PickupParser.detectPlatform(text);
+    const place = window.PickupParser.extractPlace(text);
+    const now = Date.now();
+    const records = codes.map((code, index) => ({
+      code,
+      platform,
+      place: place === '—' ? '' : place,
+      status: 'PENDING',
+      source: PLATFORM_SOURCE[platform] || PLATFORM_SOURCE.other,
+      receivedAt: now + index,
+      updatedAt: now + index,
+    }));
+
+    mergeRecords(records);
+    pushToRelay(records);
+    showToast(`识别到 ${codes.length} 个取件码`);
+    if (textInput) textInput.value = '';
+  }
+
+  parseButton?.addEventListener('click', handleManualParse);
 
   render(readJson(PACKAGES_KEY, []));
   connect();

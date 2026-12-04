@@ -168,6 +168,19 @@ curl -s "https://relay.example.com/api/records?token=$TOKEN"
 - `Content-Type: application/json`：`{"items":[{"code":"582462","source":"菜鸟驿站","place":"南区店","receivedAt":1763000000000,"status":"PENDING"}]}`
 - `Content-Type: text/plain`（手机脚本用）：每行 `id|code|source|place|received_at|status`
 
+另外支持「原文模式」，适合 iOS 快捷指令——直接把整条通知文本交给服务端解析：
+
+```bash
+curl -s -X POST 'http://127.0.0.1:8787/api/ingest?format=text' \
+  -H "Authorization: Bearer $RELAY_TOKEN" \
+  -H 'Content-Type: text/plain' \
+  --data-binary '【丰巢】凭22-2-3579到华润万家旁丰巢柜取件'
+# {"ok":true,"accepted":1,...}
+```
+
+解析引擎与网页共用 `js/pickup-parser.js`（移植自 PickupCodeGrabber，MIT），
+规则版本 v14，识别效果与网页粘贴一致。
+
 去重键：`source|code|place`。重复上报不会产生多条，只刷新时间。
 
 ## 五、安全与边界
