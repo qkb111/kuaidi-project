@@ -15,7 +15,7 @@
           <span class="brand-mark">取</span>
           <span>校园快递</span>
         </a>
-        <span class="header-status"><i></i>今日 3 件待取</span>
+        <span class="header-status"><i></i>取件助手</span>
       </header>
 
       <main id="appRoot" tabindex="-1">
@@ -29,43 +29,34 @@
           </div>
 
           <div class="module-list">
-            <!-- 取件码卡片 → 同学 A 负责的 pickup.html -->
-            <a class="module-card" href="pickup.html" aria-label="打开取件码页面">
+            <a class="module-card" href="notify.html" aria-label="查看取件码">
               <div class="module-head">
                 <div class="module-title">
                   <span class="module-icon amber">#</span>
                   <div>
                     <p class="module-label">取件码</p>
-                    <p class="module-subtitle">菜鸟驿站 · 数字码</p>
+                    <p class="module-subtitle">识别到站通知 · 查看待取记录</p>
                   </div>
                 </div>
                 <span class="module-arrow">›</span>
               </div>
-              <div class="pickup-code"><span>582</span> 462</div>
-              <div class="code-meta">
-                <div class="meta-box"><span class="meta-label">货架号</span><strong class="meta-value">A-03</strong></div>
-                <div class="meta-box"><span class="meta-label">夹层 / 格位</span><strong class="meta-value">夹层 2 · 18 格</strong></div>
-              </div>
-              <div class="card-footer"><span class="card-caption">点击查看详情 →</span></div>
+              <div class="map-card-footer"><strong>粘贴通知查看取件码</strong><span>打开 →</span></div>
             </a>
 
-            <!-- 身份码卡片 → 同学 B 负责的 barcode.html -->
             <a class="module-card" href="barcode.html" aria-label="打开身份码页面">
               <div class="module-head">
                 <div class="module-title">
                   <span class="module-icon green">▥</span>
                   <div>
                     <p class="module-label">身份码</p>
-                    <p class="module-subtitle">从平台抓取 · 条形码</p>
+                    <p class="module-subtitle">打开淘宝 · 出示实时身份码</p>
                   </div>
                 </div>
                 <span class="module-arrow">›</span>
               </div>
-              <div class="barcode-box" aria-label="身份码示意条形码"></div>
-              <div class="barcode-label"><span>菜鸟驿站身份验证</span><strong>尾号 2816</strong></div>
+              <div class="map-card-footer"><strong>出库时打开</strong><span>亮码 →</span></div>
             </a>
 
-            <!-- 驿站地图卡片 → 同学 C 负责的 map.html -->
             <a class="module-card" href="map.html" aria-label="打开驿站地图页面">
               <div class="module-head">
                 <div class="module-title">
@@ -77,30 +68,7 @@
                 </div>
                 <span class="module-arrow">›</span>
               </div>
-              <div class="map-preview">
-                <span class="map-shelf">01</span>
-                <span class="map-shelf">02</span>
-                <span class="map-shelf active">03</span>
-                <span class="map-shelf">04</span>
-                <span class="map-shelf">05</span>
-                <span class="map-shelf">06</span>
-              </div>
-              <div class="map-card-footer"><strong>菜鸟驿站 · 南区店</strong><span>点击查看完整地图 →</span></div>
-            </a>
-
-            <!-- 通知同步卡片 → notify.html（手机通知实时同步） -->
-            <a class="module-card" href="notify.html" aria-label="打开通知同步页面">
-              <div class="module-head">
-                <div class="module-title">
-                  <span class="module-icon green">⇄</span>
-                  <div>
-                    <p class="module-label">通知同步</p>
-                    <p class="module-subtitle">手机通知 · 实时取件码</p>
-                  </div>
-                </div>
-                <span class="module-arrow">›</span>
-              </div>
-              <div class="map-card-footer"><strong>手机收到取件通知后自动同步</strong><span>点击查看 →</span></div>
+              <div class="map-card-footer"><strong>实地货架布局</strong><span>找货架 →</span></div>
             </a>
           </div>
         </section>
@@ -115,16 +83,6 @@
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
     <script>
-      // 首页只做两件小事：生成装饰条形码 + 显示当天日期。
-      // 队友各自的功能逻辑请写在自己负责的页面里，不要改这里。
-      const barcodeBox = document.querySelector('.barcode-box');
-      barcodeBox.innerHTML = Array.from({ length: 32 }, (_, index) => {
-        const value = (index * 11 + 4 * 5 + 7) % 10;
-        const width = value % 4 === 0 ? 3 : 2;
-        const height = 43 + value * 5;
-        return `<i style="width:${width}px;height:${height}%"></i>`;
-      }).join('');
-
       const now = new Date();
       document.querySelector('.date-mark').innerHTML = `<strong>${now.getDate()}</strong>${now.getMonth() + 1} 月`;
     </script>
