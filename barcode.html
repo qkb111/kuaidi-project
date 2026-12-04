@@ -6,6 +6,11 @@
     <meta name="theme-color" content="#090b0d" />
     <title>身份码 · 校园快递</title>
     <link rel="stylesheet" href="style.css" />
+    <style>
+      /* 身份码入口沿用公共主按钮，并将整行设为触控区域。 */
+      .barcode-open { display: grid; place-items: center; min-height: 48px; font-size: 16px; color: #090b0d; }
+      .barcode-open:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+    </style>
   </head>
   <body>
     <div class="app-frame">
@@ -29,8 +34,8 @@
 
         <article class="detail-card">
           <h2>菜鸟驿站</h2>
-          <p class="long-note">在淘宝页面出示身份码。如提示登录，请使用自己的淘宝账号。</p>
-          <a class="wide-action soft-action" href="https://pages-fast.m.taobao.com/wow/z/uniapp/1011717/last-mile-fe/end-collect-platform/identity-code?spm=cn_end_pick_up.xiaoyuan.xiaoyuan.5&amp;x-ssr=true">打开淘宝身份码</a>
+          <a class="wide-action barcode-open" href="https://pages-fast.m.taobao.com/wow/z/uniapp/1011717/last-mile-fe/end-collect-platform/identity-code?spm=cn_end_pick_up.xiaoyuan.xiaoyuan.5&amp;x-ssr=true">打开淘宝身份码</a>
+          <p class="long-note">到出库机前，打开身份码扫码。若淘宝提示登录，请使用自己的账号。</p>
         </article>
       </main>
 
