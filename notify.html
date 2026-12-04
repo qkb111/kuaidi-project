@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#090b0d" />
+    <title>通知同步 · 校园快递</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      .notify-status-row { display: flex; align-items: center; gap: 8px; }
+      .notify-dot { width: 8px; height: 8px; border-radius: 50%; background: #56606c; flex: none; }
+      .notify-dot[data-state="online"] { background: var(--green); box-shadow: 0 0 0 4px rgba(99, 216, 121, .12); }
+      .notify-dot[data-state="connecting"] { background: var(--amber); }
+      .notify-dot[data-state="offline"] { background: #e06c6c; }
+      .notify-status-row strong { flex: 1; font-size: 13px; }
+      .notify-form { display: grid; gap: 10px; margin-top: 14px; }
+      .notify-form[hidden] { display: none; }
+      .notify-form label { display: grid; gap: 6px; color: var(--muted); font-size: 10px; }
+      .notify-form input { width: 100%; padding: 11px 12px; border: 1px solid var(--line-strong); border-radius: 11px; background: var(--surface-2); color: var(--text); font: inherit; font-size: 12px; outline: none; }
+      .notify-form input:focus { border-color: var(--blue); }
+      .notify-list { display: grid; gap: 10px; }
+      .notify-item { padding: 13px 14px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255, 255, 255, .03); }
+      .notify-item-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .notify-code { font-size: 20px; font-weight: 800; letter-spacing: .08em; font-variant-numeric: tabular-nums; }
+      .notify-badge { padding: 3px 8px; border-radius: 999px; font-size: 9px; }
+      .notify-badge.pending { background: var(--amber-soft); color: var(--amber); }
+      .notify-badge.picked { background: var(--green-soft); color: var(--green); }
+      .notify-meta { margin-top: 6px; color: var(--muted); font-size: 10px; }
+    </style>
+  </head>
+  <body>
+    <div class="app-frame">
+      <header class="app-header">
+        <a class="brand" href="index.html" aria-label="返回首页">
+          <span class="brand-mark">取</span>
+          <span>校园快递</span>
+        </a>
+        <span class="header-status"><i></i>今日 3 件待取</span>
+      </header>
+
+      <main id="app-content" class="screen" tabindex="-1">
+        <div class="subscreen-head">
+          <a class="back-button" href="index.html" aria-label="返回首页">‹</a>
+          <div>
+            <h1>通知同步</h1>
+            <small>手机通知里的取件码，实时同步到这里</small>
+          </div>
+        </div>
+
+        <article class="detail-card">
+          <div class="notify-status-row">
+            <span class="notify-dot" id="notifyDot" data-state="idle"></span>
+            <strong id="notifyStatus">未配置</strong>
+            <button class="mini-action" id="notifyToggle" type="button">连接设置</button>
+          </div>
+          <form class="notify-form" id="notifyForm" hidden>
+            <label>
+              中继地址
+              <input id="relayUrl" type="url" placeholder="https://relay.example.com" autocomplete="off" />
+            </label>
+            <label>
+              访问令牌
+              <input id="relayToken" type="password" placeholder="RELAY_TOKEN" autocomplete="off" />
+            </label>
+            <button class="wide-action" type="submit">保存并连接</button>
+            <p class="long-note">
+              地址和令牌只保存在本机浏览器里，不会上传到别处。线上页面（HTTPS）必须填写 HTTPS 中继地址；
+              本地调试可以用 http://localhost:8787。
+            </p>
+          </form>
+        </article>
+
+        <article class="detail-card">
+          <p class="detail-kicker">来自手机通知</p>
+          <h2>实时取件码</h2>
+          <div class="notify-list" id="notifyList">
+            <p class="long-note" id="notifyEmpty">还没有收到同步记录。手机端桥接跑起来后，这里会自动出现。</p>
+          </div>
+        </article>
+      </main>
+
+      <nav class="bottom-nav" aria-label="主导航">
+        <a href="index.html"><span>⌂</span><small>首页</small></a>
+        <a href="map.html"><span>⌖</span><small>驿站地图</small></a>
+      </nav>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="js/notify-sync.js"></script>
+  </body>
+</html>
