@@ -18,7 +18,7 @@ public class HomeActivity extends Activity {
     private static final String BASE = "https://" + DOMAIN + "/site/";
     private static final String HOME = BASE + "index.html";
     private static final Set<String> FILES = new HashSet<>(Arrays.asList(
-        "index.html", "map.html", "style.css"));
+        "index.html", "map.html", "main-station.html", "style.css"));
     private WebView page;
     private LinearLayout toolbar;
     private String identityUrl;
@@ -102,7 +102,8 @@ public class HomeActivity extends Activity {
         page.loadUrl(HOME);
     }
     @Override public void onBackPressed() {
-        if (identity || !HOME.equals(page.getUrl())) openHome();
+        if (!identity && (BASE+"main-station.html").equals(page.getUrl())) page.loadUrl(BASE+"map.html");
+        else if (identity || !HOME.equals(page.getUrl())) openHome();
         else super.onBackPressed();
     }
     @Override protected void onDestroy() {

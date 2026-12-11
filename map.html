@@ -1,307 +1,97 @@
 <!doctype html>
 <html lang="zh-CN">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#090b0d" />
-    <title>驿站地图 · 校园快递</title>
-    <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#090b0d">
+    <title>驿站位置总览 · 校园快递</title>
+    <link rel="stylesheet" href="style.css">
     <style>
-      .map-page .station-map {
-        --map-rack-line: color-mix(in srgb, var(--muted) 60%, var(--surface));
-        --map-label: color-mix(in srgb, var(--muted) 72%, var(--text));
-        padding: 0;
-        overflow: hidden;
-        background-color: #0d1013;
-        background-image: none;
-      }
-      .map-page .station-map::before { content: none; }
-      .map-page .map-toolbar { flex-wrap: wrap; margin-bottom: 12px; }
-      .map-page .map-legend { font-size: 11px; }
-      .map-page .zone-button { min-height: 44px; font-size: 12px; }
-      .map-page .zone-button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-
-      .map-view { overflow-x: auto; }
-      .map-plan {
-        position: relative;
-        aspect-ratio: 760 / 500;
-        container-type: inline-size;
-        background-image: linear-gradient(rgba(255, 255, 255, .023) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255, 255, 255, .023) 1px, transparent 1px);
-        background-size: 28px 28px;
-      }
-      .map-view.is-zoomed .map-plan { width: max(100%, 960px); }
-      .map-hint { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
-      .map-service-note {
+      .overview-board {
         margin: 0;
-        padding: 10px 14px;
-        border-top: 1px solid var(--line);
-        background: var(--surface);
-        color: var(--map-label);
+        padding: 14px 8px 12px;
+        color: #203b35;
+        background: #f5f7f3;
+        border: 1px solid #cad6ce;
+        border-radius: 14px;
+        container-type: inline-size;
+      }
+      .overview-board figcaption {
+        margin: 0 4px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #ced9d4;
+        color: #566962;
         font-size: 12px;
-        line-height: 1.5;
       }
-      .map-page .map-summary {
-        border: 1px solid var(--line);
-        background: color-mix(in srgb, var(--blue-soft) 56%, var(--surface));
+      .station-row {
+        display: grid;
+        grid-template-columns: minmax(50px, 1.45fr) repeat(6, minmax(0, 1fr));
+        gap: clamp(2px, 0.9cqw, 8px);
+        align-items: start;
+        padding: clamp(24px, 8cqw, 48px) 0;
       }
-      .map-page .map-summary small { font-size: 12px; }
-
-      .map-facilities { position: absolute; inset: 0; width: 100%; height: 100%; }
-      .map-wall { fill: none; stroke: var(--line-strong); vector-effect: non-scaling-stroke; }
-      .map-marker { color: var(--map-label); }
-      .map-marker text {
-        fill: currentColor;
-        font-size: clamp(15px, calc(27px - 1.8cqw), 22px);
-        font-weight: 500;
-        dominant-baseline: central;
-      }
-      .map-icon {
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 1.45;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
-      .map-direction { color: var(--muted); }
-
-      .map-rack {
-        position: absolute;
+      .station-tile {
         display: flex;
-        left: var(--rack-x);
-        top: var(--rack-y);
-        width: var(--rack-width);
-        height: var(--rack-height);
-        overflow: hidden;
-        border: 1px solid var(--map-rack-line);
-        border-radius: 5px;
-        background: var(--surface-2);
-      }
-      .map-rack-side { display: flex; flex: 1 1 0; flex-direction: column; min-width: 0; }
-      .map-rack-side + .map-rack-side { border-left: 1px solid var(--map-rack-line); }
-      .map-page .map-cell {
-        flex: 1 1 0;
-        min-height: 0;
-        padding: 0;
-        border: 0;
-        border-radius: 0;
-        background: transparent;
-        color: var(--text);
-        font-size: clamp(10px, 2.7cqw, 21px);
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 3px;
+        height: clamp(62px, 15cqw, 88px);
+        min-width: 0;
+        border: 1px solid #9bb2a6;
+        border-radius: 4px;
+        background: white;
+        font-size: clamp(11px, 3.2cqw, 18px);
+        font-weight: 650;
+        line-height: 1.2;
         font-variant-numeric: tabular-nums;
-        font-weight: 600;
-        transition: background-color .16s ease-out, color .16s ease-out;
+        white-space: nowrap;
       }
-      .map-cell + .map-cell { border-top: 1px solid var(--map-rack-line); }
-      @media (hover: hover) {
-        .map-page .map-cell:hover { background: var(--blue-soft); }
+      .station-sf { background: #e3ece6; }
+      .station-main { height: clamp(94px, 23cqw, 135px); background: #235d54; border-color: #204e48; color: white; }
+      .station-main strong { font-size: clamp(14px, 3.9cqw, 23px); }
+      .station-main small { font-size: clamp(10px, 2.6cqw, 14px); font-weight: 450; color: #deeee6; }
+      .station-main:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+      .range-divider { color: #71867c; font-size: .8em; }
+      @container (min-width: 580px) {
+        .station-tile:not(.station-main) { flex-direction: row; gap: 1px; }
       }
-      .map-page .map-cell:active { background: var(--surface-3); }
-      .map-page .map-cell.selected {
-        background: var(--blue-soft);
-        color: #a9c6ff;
-        box-shadow: inset 0 0 0 1px var(--blue);
-      }
-      .map-page .map-cell:focus-visible { outline: 2px solid var(--text); outline-offset: -2px; }
-      .map-rack-empty {
-        background: linear-gradient(to top right, transparent 49%, var(--map-rack-line) 50%, transparent 51%),
-          linear-gradient(to bottom right, transparent 49%, var(--map-rack-line) 50%, transparent 51%),
-          var(--surface);
-      }
-      .map-empty-label { display: none; }
-      @container (min-width: 600px) {
-        .map-rack-empty { justify-content: center; align-items: center; }
-        .map-empty-label {
-          display: block;
-          background: var(--surface);
-          color: var(--map-label);
-          font-size: 10px;
-          white-space: nowrap;
-        }
-      }
-
       @media (min-width: 700px) {
-        .map-page { --app-width: clamp(560px, calc(152vh - 626px), 840px); }
-        .map-page .app-frame { display: flex; flex-direction: column; padding-bottom: 0; }
-        .map-page .app-header, .map-page .bottom-nav { flex-shrink: 0; }
-        .map-page .screen { flex: 1 0 auto; }
-        .map-page .bottom-nav { left: auto; width: calc(100% + 36px); margin-inline: -18px; transform: none; }
-      }
-      @media (min-width: 840px) {
-        .map-page .map-zoom, .map-page .map-hint { display: none; }
-        .map-view.is-zoomed .map-plan { width: 100%; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        .map-page .map-cell { transition: none; }
+        .overview-page { --app-width: 840px; }
+        .overview-page .app-frame { display: flex; flex-direction: column; padding-bottom: 0; }
+        .overview-page .screen { flex: 1 0 auto; }
+        .overview-page .bottom-nav { left: auto; width: calc(100% + 36px); margin-inline: -18px; transform: none; }
       }
     </style>
   </head>
-  <body class="map-page">
+  <body class="overview-page">
     <div class="app-frame">
       <header class="app-header">
-        <a class="brand" href="index.html" aria-label="返回首页">
-          <span class="brand-mark">取</span>
-          <span>校园快递</span>
-        </a>
+        <a class="brand" href="index.html" aria-label="返回首页"><span class="brand-mark">取</span><span>校园快递</span></a>
         <span class="header-status"><i></i>取件助手</span>
       </header>
-
-      <main id="app-content" class="screen" tabindex="-1">
+      <main class="screen" id="app-content">
         <div class="subscreen-head">
           <a class="back-button" href="index.html" aria-label="返回首页">‹</a>
-          <div>
-            <h1>驿站地图</h1>
-            <small>中央区域 · 侧门区域待补绘</small>
+          <h1>驿站位置总览</h1>
+        </div>
+        <figure class="overview-board">
+          <figcaption>位置示意 · 非等比例</figcaption>
+          <div class="station-row">
+            <a class="station-tile station-main" href="main-station.html" aria-label="大驿站，查看站内货架图"><strong>大驿站</strong><small>看货架 ›</small></a>
+            <div class="station-tile station-sf"><span>顺丰</span><span>一号仓</span></div>
+            <div class="station-tile station-sf"><span>顺丰</span><span>二号仓</span></div>
+            <div class="station-tile"><span>302</span><span class="range-divider">–</span><span>314</span></div>
+            <div class="station-tile"><span>315</span><span class="range-divider">–</span><span>328</span></div>
+            <div class="station-tile"><span>329</span><span class="range-divider">–</span><span>340</span></div>
+            <div class="station-tile"><span>341</span><span class="range-divider">–</span><span>352</span></div>
           </div>
-        </div>
-
-        <div class="map-toolbar">
-          <div class="map-legend">
-            <span><i class="legend-dot gray" aria-hidden="true"></i>货架</span>
-            <span><i class="legend-dot blue" aria-hidden="true"></i>已选</span>
-          </div>
-          <button class="zone-button map-zoom" id="mapZoom" type="button" aria-controls="mapView">放大地图</button>
-        </div>
-
-        <div class="station-map">
-          <div class="map-view" id="mapView" role="region" aria-label="货架地图">
-            <div class="map-plan" id="mapPlan">
-              <svg class="map-facilities" viewBox="0 0 760 500" role="img" aria-labelledby="facilityTitle" aria-describedby="facilityDetails">
-                <title id="facilityTitle">驿站设施位置</title>
-                <desc id="facilityDetails">上排最右侧货架下方是京东出库处。下方竖向过道通往驿站大门，右方横向过道通往侧门。下排左侧有三台出库机，每台均支持淘宝、抖音和拼多多。下排右侧、50 号货架旁是取件码查询机。</desc>
-                <defs>
-                  <g id="doorIcon" class="map-icon">
-                    <path d="M2 14h12M4.5 14V2.5h7V14M7 14V5l4.5-2.5m-2 7h.5" />
-                  </g>
-                  <g id="terminalIcon" class="map-icon">
-                    <rect x="3.5" y="1.5" width="9" height="13" rx="1.5" />
-                    <path d="M6 5h4m-4 2.5h4M7.5 11h1" />
-                  </g>
-                </defs>
-                <path class="map-wall" d="M282 484H22a9 9 0 0 1-9-9V25a9 9 0 0 1 9-9h716a9 9 0 0 1 9 9v207M747 258v217a9 9 0 0 1-9 9H304" />
-                <g class="map-marker" transform="translate(601 196)">
-                  <rect class="map-icon" x="-6.5" y="-6" width="13" height="12" rx="1.5" />
-                  <path class="map-icon" d="M-2-6v4h4v-4" />
-                  <text x="14">京东出库处</text>
-                </g>
-                <g class="map-marker" transform="translate(673 245)">
-                  <use href="#doorIcon" x="-8" y="-8" />
-                  <text x="14">侧门</text>
-                  <path class="map-icon map-direction" d="M63 0h13m-4-4 4 4-4 4" />
-                </g>
-                <g class="map-marker" transform="translate(230 437)">
-                  <text x="-26" text-anchor="end">出库机 ×3</text>
-                  <use href="#terminalIcon" x="-22" y="-8" />
-                  <use href="#terminalIcon" x="-8" y="-8" />
-                  <use href="#terminalIcon" x="6" y="-8" />
-                </g>
-                <g class="map-marker" transform="translate(293 437)">
-                  <use href="#doorIcon" x="-8" y="-8" />
-                  <text x="14">驿站大门</text>
-                  <path class="map-icon map-direction" d="M0 16v28m-4-4 4 4 4-4" />
-                </g>
-                <g class="map-marker" transform="translate(481 437)">
-                  <g class="map-icon">
-                    <rect x="-7" y="-6" width="14" height="10" rx="1.5" />
-                    <path d="M0 4v3m-3 0h6m-2-8 2 2" />
-                    <circle cx="-.5" cy="-2.5" r="2" />
-                  </g>
-                  <path class="map-icon map-direction" d="M0-13v-24" />
-                  <text x="14">取件码查询机</text>
-                </g>
-              </svg>
-            </div>
-          </div>
-          <p class="map-service-note">每台出库机均支持淘宝、抖音和拼多多</p>
-        </div>
-        <p class="map-hint" id="mapHint" hidden>左右滑动查看完整地图</p>
-
-        <div class="map-summary" role="status">
-          <div><span>当前货架</span><strong id="selectedShelfLabel">尚未选择</strong></div>
-          <small id="selectedLocation"></small>
-        </div>
+        </figure>
       </main>
-
       <nav class="bottom-nav" aria-label="主导航">
         <a href="index.html"><span>⌂</span><small>首页</small></a>
         <a href="map.html" class="active" aria-current="page"><span>⌖</span><small>驿站地图</small></a>
       </nav>
     </div>
-
-    <script>
-      // 每侧编号按示意图从上到下排列。
-      const upperRacks = [
-        [[26, 25, 24], [29, 28, 27]],
-        [[32, 31, 30], [35, 34, 33]],
-        [[38, 37, 36], [41, 40, 39]],
-        [[44, 43, 42], [47, 46]],
-        [[], [53, 52, 51]],
-        [[55, 54]],
-      ];
-      const lowerRacks = [
-        [[16, 15], [14, 13]],
-        [[12, 11], [10, 9]],
-        [[8, 7], [6, 5]],
-        [[4, 3], [2, 1]],
-        [[50], [45, 48]],
-      ];
-      const mapPlan = document.getElementById('mapPlan');
-      const mapView = document.getElementById('mapView');
-      const mapZoom = document.getElementById('mapZoom');
-      const mapHint = document.getElementById('mapHint');
-      const shelfLabel = document.getElementById('selectedShelfLabel');
-      const locationLabel = document.getElementById('selectedLocation');
-      let selectedShelf;
-
-      function rackMarkup(sides, location, x, y, width, height) {
-        const bounds = `--rack-x:${x / 760 * 100}%;--rack-y:${y / 500 * 100}%;--rack-width:${width / 760 * 100}%;--rack-height:${height / 500 * 100}%`;
-        const columns = sides.map((numbers, index) => {
-          const sideLocation = sides.length === 1 ? location : `${location} · ${index === 0 ? '左侧' : '右侧'}`;
-          if (!numbers.length) {
-            return `<div class="map-rack-side map-rack-empty" role="img" aria-label="${sideLocation}无货物"><span class="map-empty-label">无货物</span></div>`;
-          }
-          const cells = numbers.map((number) => `
-            <button class="shelf-rect map-cell" type="button" data-shelf="${number}" data-location="${sideLocation}" aria-label="${number} 号货架，${sideLocation}" aria-pressed="false">${number}</button>`
-          ).join('');
-          return `<div class="map-rack-side">${cells}</div>`;
-        }).join('');
-        return `<div class="map-rack" style="${bounds}">${columns}</div>`;
-      }
-
-      mapPlan.insertAdjacentHTML('beforeend', [
-        rackMarkup([[23, 22, 21, 20, 19, 18, 17]], '左侧长架', 25, 37, 62, 411),
-        ...upperRacks.map((sides, index) => rackMarkup(sides, `上排第 ${index + 1} 列`, 115 + index * 94, 44, 74, index === 5 ? 132 : 164)),
-        ...lowerRacks.map((sides, index) => rackMarkup(sides, `下排第 ${index + 1} 列`, 115 + index * 94, 278, 74, 130)),
-      ].join(''));
-
-      mapPlan.addEventListener('click', (event) => {
-        const shelf = event.target.closest('.map-cell');
-        if (!shelf || shelf === selectedShelf) return;
-
-        if (selectedShelf) {
-          selectedShelf.classList.remove('selected');
-          selectedShelf.setAttribute('aria-pressed', 'false');
-        }
-        selectedShelf = shelf;
-        shelf.classList.add('selected');
-        shelf.setAttribute('aria-pressed', 'true');
-        shelfLabel.textContent = `${shelf.dataset.shelf} 号货架`;
-        locationLabel.textContent = shelf.dataset.location;
-      });
-
-      mapZoom.addEventListener('click', () => {
-        const zoomed = mapView.classList.toggle('is-zoomed');
-        mapZoom.textContent = zoomed ? '查看全图' : '放大地图';
-        mapHint.hidden = !zoomed;
-        mapView.tabIndex = zoomed ? 0 : -1;
-        if (zoomed && selectedShelf) {
-          const shelfBounds = selectedShelf.getBoundingClientRect();
-          const viewportBounds = mapView.getBoundingClientRect();
-          mapView.scrollLeft += shelfBounds.left + shelfBounds.width / 2 - viewportBounds.left - mapView.clientWidth / 2;
-        } else {
-          mapView.scrollLeft = 0;
-        }
-      });
-    </script>
   </body>
 </html>
