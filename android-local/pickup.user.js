@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         校园取件 · 本机同步
 // @namespace    https://qkb111.github.io/kuaidi-project/
-// @version      0.1.0
+// @version      0.2.0
 // @description  从本机浏览器中的菜鸟待取页读取已显示的货架码，回到校园取件助手查看。
 // @match        https://qkb111.github.io/kuaidi-project/pickup.html
 // @match        https://qkb111.github.io/kuaidi-project/
@@ -20,7 +20,9 @@
   const site = 'https://qkb111.github.io';
   const listPath = '/wow/z/uniapp/1100333/last-mile-fe/m-end-school-tab/home';
   const listUrl = 'https://pages-fast.m.taobao.com' + listPath;
-  const ttl = 180_000;
+  const ttl = 300_000;
+  const foregroundAfter = 6500;
+  const pickupUrl = site + '/kuaidi-project/pickup.html';
   const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
   const ownTab = () => new Promise(resolve => GM_getTab(resolve));
   const tabs = () => new Promise(resolve => GM_getTabs(resolve));
@@ -61,6 +63,9 @@
     state.campusSource = id;
     await save(state);
     const end = waiting.campusRequest.start + ttl;
+    const returnHere = state.campusForeground === id && state.campusRequest?.id === id;
+    const returnToSite = () => location.replace(pickupUrl + '#local-result');
+    let lastProgress = Date.now();
     let last = '', stable = 0;
     let expected = null;
     const seen = new Set();
@@ -71,9 +76,9 @@
       if (!/待取件|待取包裹/u.test(text)) continue;
       const view = extract(text);
       const selected = document.querySelector('[role="tab"][aria-selected="true"]');
-      if (selected && !/待取/.test(selected.innerText)) return;
-      if (!/(?:追踪中|已签收|已退回)/u.test(text)) continue;
-      if (!view.codes.length && !(view.empty && view.total === 0)) continue;
+      if (selected && /追踪中|已签收|已退回/.test(selected.innerText)) continue;
+      if (!view.codes.length && !(view.empty && (view.total === 0 || view.total === null))) continue;
+      if (view.empty && !view.codes.length && view.total === null) view.total = 0;
       const signature = JSON.stringify(view);
       stable = signature === last ? stable + 1 : 0;
       last = signature;
@@ -83,15 +88,21 @@
         repeated = false;
       }
       if (view.total !== null) expected = view.total;
+      const before = seen.size;
       for (const code of view.codes) seen.add(code);
+      if (before !== seen.size) lastProgress = Date.now();
       if (new Set(view.codes).size < view.codes.length) repeated = true;
       const matched = expected !== null && seen.size === expected && !repeated;
       state.campusResult = { id, codes: [...seen], total: expected, matched, at: Date.now() };
       await save(state);
-      if (matched) return;
+      if (matched || (returnHere && Date.now() - lastProgress >= 15000)) {
+        if (returnHere) returnToSite();
+        return;
+      }
       nextScreen();
       await sleep(2200);
     }
+    if (returnHere) returnToSite();
   }
 
   function element(tag, text, className) {
@@ -111,17 +122,20 @@
     status.setAttribute('role', 'status');
     const rows = element('section', '');
     const refresh = element('button', '刷新取件码', 'wide-action');
-    const login = element('button', '查看菜鸟登录或列表状态', 'soft-action');
     const badge = document.querySelector('.header-status');
     if (badge) badge.textContent = '本机同步';
-    main.replaceChildren(back, heading, status, rows, refresh, login);
+    main.replaceChildren(back, heading, status, rows, refresh);
 
     let source, active;
     const close = () => { if (source && !source.closed) source.close(); source = null; };
-    login.onclick = () => {
-      if (typeof source?.focus === 'function') source.focus();
-      else status.textContent = '请在浏览器标签列表切换到刚打开的菜鸟页面，再返回本页。';
-    };
+    function render(result) {
+      rows.replaceChildren(...result.codes.map(code => element('p', code, 'detail-card')));
+      status.textContent = result.matched
+        ? '菜鸟显示待取 ' + result.total + ' 件，本次读取 ' + result.codes.length + ' 个码。'
+        : '本次读到 ' + result.codes.length + ' 个码，' +
+          (result.total === null ? '菜鸟页面未显示总数。' : '菜鸟标注待取 ' + result.total + ' 件。') +
+          '完整性待核对。';
+    }
     window.addEventListener('pagehide', () => { active = null; close(); });
 
     async function sync() {
@@ -130,8 +144,9 @@
       active = request.id;
       rows.replaceChildren();
       refresh.disabled = true;
-      login.hidden = false;
-      status.textContent = '正在读取本机菜鸟待取列表。首次使用时，可点下方按钮在官方页面登录。';
+      refresh.textContent = '正在读取…';
+      status.textContent = '正在读取待取件。后台没有返回时会自动打开菜鸟，读取后回到本页。';
+      let continuing = false;
       try {
         const state = (await ownTab()) || {};
         state.campusRequest = request;
@@ -147,39 +162,54 @@
             if (key !== previous) {
               previous = key;
               gotRows = true;
-              rows.replaceChildren(...result.codes.map(code => element('p', code, 'detail-card')));
-              status.textContent = result.matched
-                ? '菜鸟显示待取 ' + result.total + ' 件，本次读取 ' + result.codes.length + ' 个码。'
-                : '已读到 ' + result.codes.length + ' 个码，' +
-                  (result.total === null ? '页面总数未知。' : '页面标注待取 ' + result.total + ' 件。') +
-                  '完整性待核对，可打开菜鸟标签向下滚动。';
+              render(result);
             }
             if (result.matched) return;
           }
-          if (source?.closed) break;
+          if (!document.hidden && (source?.closed || Date.now() - request.start >= foregroundAfter)) {
+            close();
+            state.campusForeground = request.id;
+            state.campusSource = request.id;
+            delete state.campusResult;
+            await save(state);
+            location.assign(listUrl + '#campusSync=' + request.id);
+            continuing = true;
+            return;
+          }
           await sleep(600);
         }
         if (active === request.id && !gotRows) status.textContent = '没有取得可核对的列表。请确认同一浏览器的菜鸟页已登录，并显示「待取件」，再点刷新。';
       } catch {
         status.textContent = '浏览器组件未能完成同步，请重新打开本页。';
       } finally {
-        if (active === request.id) {
+        if (!continuing && active === request.id) {
           active = null;
           close();
           const state = (await ownTab()) || {};
           delete state.campusRequest;
           await save(state);
-          login.hidden = true;
+          refresh.textContent = '刷新取件码';
           refresh.disabled = false;
         }
       }
     }
     refresh.onclick = e => { if (e.isTrusted) sync(); };
+    if (location.hash === '#local-result') {
+      const state = (await ownTab()) || {};
+      const result = state.campusResult;
+      if (result && result.id === state.campusForeground &&
+          result.id === state.campusRequest?.id && Date.now() - result.at < ttl) render(result);
+      else status.textContent = '本次没有读到待取列表。可以重新刷新。';
+      for (const key of ['campusRequest', 'campusSource', 'campusForeground', 'campusResult']) delete state[key];
+      await save(state);
+      history.replaceState(null, '', pickupUrl);
+      return;
+    }
     // The home card supplies a one-use, same-origin intent for automatic loading.
     const start = Number(sessionStorage.getItem('campusPickupClick'));
     sessionStorage.removeItem('campusPickupClick');
     if (start > Date.now() - 30_000 && start <= Date.now()) await sync();
-    else { login.hidden = true; status.textContent = '点刷新，查看当前账号的待取件码。'; }
+    else { status.textContent = '点刷新，查看当前账号的待取件码。'; }
   }
 
   if (location.origin !== site) { readOfficialPage(); return; }
