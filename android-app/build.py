@@ -57,7 +57,7 @@ with tempfile.TemporaryDirectory() as tmp:
     shutil.copytree(project / "assets", assets)
     site = assets / "site"
     site.mkdir()
-    for name in ("index.html", "map.html", "style.css", "notify.html", "js/pickup-parser.js", "js/notify-sync.js"):
+    for name in ("index.html", "map.html", "style.css"):
         target = site / name
         target.parent.mkdir(exist_ok=True)
         shutil.copyfile(project.parent / name, target)

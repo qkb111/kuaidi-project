@@ -18,7 +18,7 @@ public class HomeActivity extends Activity {
     private static final String BASE = "https://" + DOMAIN + "/site/";
     private static final String HOME = BASE + "index.html";
     private static final Set<String> FILES = new HashSet<>(Arrays.asList(
-        "index.html", "map.html", "style.css", "notify.html", "js/pickup-parser.js", "js/notify-sync.js"));
+        "index.html", "map.html", "style.css"));
     private WebView page;
     private LinearLayout toolbar;
     private String identityUrl;

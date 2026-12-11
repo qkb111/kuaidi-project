@@ -151,7 +151,7 @@
           <a class="back-button" href="index.html" aria-label="返回首页">‹</a>
           <div>
             <h1>驿站地图</h1>
-            <small>点选货架编号，查看所在位置</small>
+            <small>中央区域 · 侧门区域待补绘</small>
           </div>
         </div>
 
@@ -269,7 +269,7 @@
       }
 
       mapPlan.insertAdjacentHTML('beforeend', [
-        rackMarkup([[23, 24, 25, 26, 27]], '左侧长架', 25, 37, 62, 411),
+        rackMarkup([[23, 22, 21, 20, 19, 18, 17]], '左侧长架', 25, 37, 62, 411),
         ...upperRacks.map((sides, index) => rackMarkup(sides, `上排第 ${index + 1} 列`, 115 + index * 94, 44, 74, index === 5 ? 132 : 164)),
         ...lowerRacks.map((sides, index) => rackMarkup(sides, `下排第 ${index + 1} 列`, 115 + index * 94, 278, 74, 130)),
       ].join(''));

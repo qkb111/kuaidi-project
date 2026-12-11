@@ -109,7 +109,9 @@ public class PickupActivity extends Activity {
         WebSettings s = page.getSettings();
         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false); s.setAllowContentAccess(false);
-        s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        // Follow HTTP freshness for shared static assets. Revalidate the list page on each tap.
+        s.setCacheMode(WebSettings.LOAD_DEFAULT);
+        s.setLoadsImagesAutomatically(false);
         CookieManager.getInstance().setAcceptCookie(true);
         page.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
@@ -133,9 +135,9 @@ public class PickupActivity extends Activity {
                     showResult("连接菜鸟失败，请检查网络后重试。", false);
             }
         });
-        page.loadUrl(SOURCE);
+        page.loadUrl(SOURCE, Collections.singletonMap("Cache-Control", "no-cache"));
         handler.postDelayed(timeout, 120_000);
-        handler.postDelayed(() -> poll(page), 800);
+        handler.postDelayed(() -> poll(page), 250);
     }
     private void promptLogin() {
         if (showingLogin) return;
@@ -148,6 +150,7 @@ public class PickupActivity extends Activity {
         handler.removeCallbacks(timeout);
         panel.setVisibility(View.GONE);
         web.setAlpha(1); web.setFocusableInTouchMode(true);
+        web.getSettings().setLoadsImagesAutomatically(true);
         web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
     }
     private boolean source(String url) {
@@ -189,7 +192,9 @@ public class PickupActivity extends Activity {
             } catch (JSONException e) {
                 // Login, loading and unsupported page layouts have no verified list.
             }
-            handler.postDelayed(() -> poll(v), 1100);
+            // Confirm a complete snapshot quickly; allow partial lists time to load or scroll.
+            int delay = expected >= 0 && seen.size() == expected ? 250 : 750;
+            handler.postDelayed(() -> poll(v), delay);
         });
     }
     @Override protected void onPause() { super.onPause(); CookieManager.getInstance().flush(); }
