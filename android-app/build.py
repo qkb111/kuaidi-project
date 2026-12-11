@@ -61,6 +61,11 @@ with tempfile.TemporaryDirectory() as tmp:
         target = site / name
         target.parent.mkdir(exist_ok=True)
         shutil.copyfile(project.parent / name, target)
+    # The Android pickup card queries in place, unlike the public web link.
+    home = site / "index.html"
+    html = home.read_text(encoding="utf-8")
+    html = html.replace("打开菜鸟待取件", "查询待取件码").replace("打开菜鸟驿站 · 查看待取列表", "查看我的待取件码")
+    home.write_text(html.replace("去菜鸟 →", "查询 →"), encoding="utf-8")
     link = IdentityLink()
     link.feed((project.parent / "barcode.html").read_text(encoding="utf-8"))
     if len(link.links) != 1 or not link.links[0].startswith("https://pages-fast.m.taobao.com/"):

@@ -24,7 +24,12 @@ public class PickupActivity extends Activity {
     private WebView web;
     private String reader;
     private String previous;
-    private int expected, rounds, waitingRounds, stable;
+    private int expected, rounds, stable;
+    private FrameLayout surface;
+    private LinearLayout panel;
+    private Button login, resume;
+    private boolean showingLogin;
+    private final Runnable timeout = () -> showResult("查询超时，请重试。若登录已过期，可重新登录菜鸟。", true);
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -42,7 +47,7 @@ public class PickupActivity extends Activity {
             return i;
         });
         setContentView(root);
-        openList(true);
+        openList();
     }
     private int dp(int n) { return Math.round(n * getResources().getDisplayMetrics().density); }
     private TextView label(LinearLayout parent, String text, int size) {
@@ -51,38 +56,56 @@ public class PickupActivity extends Activity {
         t.setPadding(dp(6),dp(8),dp(6),dp(8));
         parent.addView(t); return t;
     }
-    private void btn(LinearLayout parent, String title, Runnable action) {
+    private Button btn(LinearLayout parent, String title, Runnable action) {
         Button b = new Button(this); b.setText(title);
-        b.setOnClickListener(v -> action.run()); parent.addView(b);
+        b.setOnClickListener(v -> action.run()); parent.addView(b); return b;
     }
     private void closeWeb() {
         handler.removeCallbacksAndMessages(null);
         if (web != null) {
             WebView old = web; web = null;
-            old.stopLoading(); root.removeView(old); old.destroy();
+            old.stopLoading(); surface.removeView(old); old.destroy();
         }
     }
-    private void home(String message) {
+    private void showResult(String message, boolean offerLogin) {
         closeWeb(); root.removeAllViews();
+        getWindow().clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         label(root, "我的待取件码", 27);
-        btn(root, "返回首页", this::finish);
-        btn(root, "刷新取件码", () -> openList(true));
-        label(root, message == null ? "点击查询菜鸟当前的待取件。首次使用请在官方页面登录。" : message, 16);
-        if (message != null) btn(root, "核对菜鸟原页", () -> openList(false));
-        if (message != null && !seen.isEmpty()) {
+        label(root, message, 16);
+        LinearLayout bar = new LinearLayout(this); root.addView(bar);
+        btn(bar, "刷新取件码", this::openList);
+        btn(bar, "返回首页", this::finish);
+        if (offerLogin) btn(root, "登录菜鸟", () -> { openList(); revealLogin(); });
+        if (!seen.isEmpty()) {
             ScrollView scroll = new ScrollView(this); root.addView(scroll);
             LinearLayout rows = new LinearLayout(this); rows.setOrientation(LinearLayout.VERTICAL); scroll.addView(rows);
             for (String code : seen) label(rows, code, 24);
         }
     }
-    private void openList(boolean collect) {
+    private void openList() {
         closeWeb(); root.removeAllViews(); seen.clear();
-        expected = -1; previous = ""; stable = 0; rounds = 0; waitingRounds = 0;
+        getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        expected = -1; previous = ""; stable = 0; rounds = 0; showingLogin = false;
+        label(root, "我的待取件码", 27);
         LinearLayout bar = new LinearLayout(this); root.addView(bar);
-        btn(bar, "返回首页", this::finish); btn(bar, "重新查询", () -> openList(collect));
-        status = label(root, "正在打开菜鸟待取件页…", 15);
+        btn(bar, "返回首页", this::finish);
+        resume = btn(bar, "已登录，查询取件码", this::openList);
+        resume.setVisibility(View.GONE);
+        surface = new FrameLayout(this);
+        root.addView(surface, new LinearLayout.LayoutParams(-1, 0, 1));
         WebView page = new WebView(this); web = page;
-        root.addView(page, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        surface.addView(page, new FrameLayout.LayoutParams(-1, -1));
+        // Keep a full-size viewport for lazy-loaded rows while showing only app UI.
+        page.setAlpha(0); page.setFocusable(false);
+        page.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+        panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL); panel.setClickable(true);
+        panel.setBackgroundColor(Color.WHITE); surface.addView(panel, new FrameLayout.LayoutParams(-1, -1));
+        status = label(panel, "正在查询待取件码…", 18);
+        ProgressBar progress = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
+        progress.setIndeterminate(true); panel.addView(progress);
+        login = btn(panel, "登录菜鸟", this::revealLogin);
+        login.setVisibility(View.GONE);
         WebSettings s = page.getSettings();
         s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false); s.setAllowContentAccess(false);
@@ -95,26 +118,37 @@ public class PickupActivity extends Activity {
                 if ("https".equals(u.getScheme()) && h != null &&
                     (h.equals("taobao.com") || h.endsWith(".taobao.com") ||
                      h.equals("cainiao.com") || h.endsWith(".cainiao.com"))) return false;
-                status.setText("当前登录流程请求打开其他应用或网站，请选择官方网页登录方式。");
+                promptLogin();
                 return true;
             }
             @Override public void onPageFinished(WebView v, String url) {
                 if (web != v) return;
                 CookieManager.getInstance().flush();
-                handler.removeCallbacksAndMessages(null);
-                if (source(url)) {
-                    if (!collect) { status.setText("菜鸟原页 · 可直接核对待取件"); return; }
-                    status.setText("正在核对菜鸟待取件列表。如页面要求登录，请先完成登录。");
-                    handler.postDelayed(() -> poll(v), 900);
-                } else {
-                    status.setText("请在下方官方页面完成登录，再返回待取件列表或点「重新查询」。");
+                if (url.startsWith("https://login.") || url.contains("/login")) {
+                    promptLogin();
                 }
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
-                if (web == v && r.isForMainFrame()) status.setText("网页加载失败，请点「重新查询」。");
+                if (web == v && r.isForMainFrame() && !showingLogin)
+                    showResult("连接菜鸟失败，请检查网络后重试。", false);
             }
         });
         page.loadUrl(SOURCE);
+        handler.postDelayed(timeout, 120_000);
+        handler.postDelayed(() -> poll(page), 800);
+    }
+    private void promptLogin() {
+        if (showingLogin) return;
+        status.setText("菜鸟需要验证登录，完成后即可继续查询。");
+        login.setVisibility(View.VISIBLE);
+    }
+    private void revealLogin() {
+        showingLogin = true;
+        resume.setVisibility(View.VISIBLE);
+        handler.removeCallbacks(timeout);
+        panel.setVisibility(View.GONE);
+        web.setAlpha(1); web.setFocusableInTouchMode(true);
+        web.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
     }
     private boolean source(String url) {
         if (url == null) return false;
@@ -122,11 +156,16 @@ public class PickupActivity extends Activity {
         return "https".equals(u.getScheme()) && HOST.equals(u.getHost()) && PATH.equals(u.getPath());
     }
     private void poll(WebView v) {
-        if (web != v || !source(v.getUrl()) || isFinishing()) return;
+        if (web != v || showingLogin || isFinishing()) return;
+        if (!source(v.getUrl())) {
+            handler.postDelayed(() -> poll(v), 1000); return;
+        }
         v.evaluateJavascript(reader, result -> {
-            if (web != v || !source(v.getUrl())) return;
+            if (web != v || showingLogin || isFinishing()) return;
+            if (!source(v.getUrl())) { handler.postDelayed(() -> poll(v), 1000); return; }
             try {
                 JSONObject view = new JSONObject(result);
+                if (view.optBoolean("login")) { promptLogin(); return; }
                 int total = view.getInt("total");
                 if (total >= 0 && expected != total) { seen.clear(); rounds = 0; expected = total; }
                 JSONArray codes = view.getJSONArray("codes");
@@ -138,19 +177,17 @@ public class PickupActivity extends Activity {
                 if (stable >= 1 && total == expected && seen.size() == expected &&
                     (expected > 0 || view.optBoolean("empty"))) {
                     CookieManager.getInstance().flush();
-                    home("本次刷新完成 · 菜鸟待取 " + expected + " 件 · 已核对 " + seen.size() + " 个取件码"); return;
+                    showResult("本次刷新完成 · 菜鸟待取 " + expected + " 件 · 已核对 " + seen.size() + " 个取件码", false); return;
                 }
                 if (++rounds >= 24) {
-                    home("未能核对完整列表 · 已读 " + seen.size() + " 个取件码 · " +
-                        (expected < 0 ? "菜鸟总数未知" : "菜鸟待取 " + expected + " 件")); return;
+                    showResult("未能核对完整列表 · 已读 " + seen.size() + " 个取件码 · " +
+                        (expected < 0 ? "菜鸟总数未知" : "菜鸟待取 " + expected + " 件"), false); return;
                 }
                 if (stable >= 1 && (expected < 0 || seen.size() < expected)) {
                     v.evaluateJavascript("if(location.origin==='https://"+HOST+"'&&location.pathname==='"+PATH+"'){const box=[document.scrollingElement,...document.querySelectorAll('main,section,ul,div')].find(e=>e&&e.clientHeight>100&&e.scrollHeight-e.clientHeight-e.scrollTop>4&&(e===document.scrollingElement||/auto|scroll/.test(getComputedStyle(e).overflowY)));if(box)box.scrollTop+=box.clientHeight*0.8;}",null);
                 }
             } catch (JSONException e) {
                 // Login, loading and unsupported page layouts have no verified list.
-                if (++waitingRounds == 15) status.setText("尚未读到待取件列表，请查看下方菜鸟页面。");
-                if (waitingRounds >= 180) return;
             }
             handler.postDelayed(() -> poll(v), 1100);
         });
