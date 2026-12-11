@@ -70,9 +70,11 @@ public class HomeActivity extends Activity {
                 if (!"https".equals(u.getScheme())) return true;
                 String url = u.toString();
                 if (!identity && (PickupActivity.SOURCE.equals(url) || (BASE+"pickup.html").equals(url))) {
+                    PendingPage.reserve();
                     startActivity(new Intent(HomeActivity.this, PickupActivity.class)); return true;
                 }
                 if (!identity && (BASE+"barcode.html").equals(url)) {
+                    PendingPage.discard();
                     identity = true; toolbar.setVisibility(View.VISIBLE); page.loadUrl(identityUrl); return true;
                 }
                 if (identity) {
@@ -80,14 +82,21 @@ public class HomeActivity extends Activity {
                     return h == null || !(h.equals("taobao.com") || h.endsWith(".taobao.com") ||
                                           h.equals("cainiao.com") || h.endsWith(".cainiao.com"));
                 }
+                if (DOMAIN.equals(u.getHost()) && !HOME.equals(url)) PendingPage.discard();
                 return !DOMAIN.equals(u.getHost());
             }
             @Override public void onPageFinished(WebView v, String url) {
                 if (identity) CookieManager.getInstance().flush();
+                else if (HOME.equals(url) && hasWindowFocus()) PendingPage.prepare(HomeActivity.this);
             }
         });
         openHome();
     }
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (focused && page != null && !identity && HOME.equals(page.getUrl())) PendingPage.prepare(this);
+    }
+    @Override protected void onStop() { PendingPage.leaveHome(); super.onStop(); }
     private void openHome() {
         identity = false; toolbar.setVisibility(View.GONE);
         page.loadUrl(HOME);

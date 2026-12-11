@@ -1,6 +1,9 @@
 package campus.parcel.pickuptest;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.os.SystemClock;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
@@ -29,6 +32,9 @@ public class PickupActivity extends Activity {
     private LinearLayout panel;
     private Button login, resume;
     private boolean showingLogin;
+    private long queryStarted;
+    private boolean warm;
+    private TextView oldList;
     private final Runnable timeout = () -> showResult("查询超时，请重试。若登录已过期，可重新登录菜鸟。", true);
 
     @Override public void onCreate(Bundle state) {
@@ -75,6 +81,7 @@ public class PickupActivity extends Activity {
         LinearLayout bar = new LinearLayout(this); root.addView(bar);
         btn(bar, "刷新取件码", this::openList);
         btn(bar, "返回首页", this::finish);
+        btn(root, "通知里的取件码", this::openNotices);
         if (offerLogin) btn(root, "登录菜鸟", () -> { openList(); revealLogin(); });
         if (!seen.isEmpty()) {
             ScrollView scroll = new ScrollView(this); root.addView(scroll);
@@ -83,17 +90,21 @@ public class PickupActivity extends Activity {
         }
     }
     private void openList() {
+        queryStarted = SystemClock.elapsedRealtime();
         closeWeb(); root.removeAllViews(); seen.clear();
         getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         expected = -1; previous = ""; stable = 0; rounds = 0; showingLogin = false;
         label(root, "我的待取件码", 27);
         LinearLayout bar = new LinearLayout(this); root.addView(bar);
         btn(bar, "返回首页", this::finish);
+        btn(bar, "取件通知", this::openNotices);
         resume = btn(bar, "已登录，查询取件码", this::openList);
         resume.setVisibility(View.GONE);
         surface = new FrameLayout(this);
         root.addView(surface, new LinearLayout.LayoutParams(-1, 0, 1));
-        WebView page = new WebView(this); web = page;
+        WebView prefetched = PendingPage.take();
+        warm = prefetched != null;
+        WebView page = warm ? prefetched : PendingPage.create(this); web = page;
         surface.addView(page, new FrameLayout.LayoutParams(-1, -1));
         // Keep a full-size viewport for lazy-loaded rows while showing only app UI.
         page.setAlpha(0); page.setFocusable(false);
@@ -106,20 +117,18 @@ public class PickupActivity extends Activity {
         progress.setIndeterminate(true); panel.addView(progress);
         login = btn(panel, "登录菜鸟", this::revealLogin);
         login.setVisibility(View.GONE);
-        WebSettings s = page.getSettings();
-        s.setJavaScriptEnabled(true); s.setDomStorageEnabled(true);
-        s.setAllowFileAccess(false); s.setAllowContentAccess(false);
-        // Follow HTTP freshness for shared static assets. Revalidate the list page on each tap.
-        s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setLoadsImagesAutomatically(false);
-        CookieManager.getInstance().setAcceptCookie(true);
+        SharedPreferences cache = getSharedPreferences("pickup", MODE_PRIVATE);
+        long at = cache.getLong("at",0);
+        String old = cache.getString("list","");
+        oldList = null;
+        if (!old.isEmpty() && at <= System.currentTimeMillis() && at > System.currentTimeMillis()-3600000) {
+            String time = android.text.format.DateFormat.getTimeFormat(this).format(new Date(at));
+            oldList = label(panel, "上次查询 " + time + " · 正在更新\n" + old, 18);
+        }
         page.setWebViewClient(new WebViewClient() {
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest req) {
                 if (!req.isForMainFrame()) return false;
-                Uri u = req.getUrl(); String h = u.getHost();
-                if ("https".equals(u.getScheme()) && h != null &&
-                    (h.equals("taobao.com") || h.endsWith(".taobao.com") ||
-                     h.equals("cainiao.com") || h.endsWith(".cainiao.com"))) return false;
+                if (PendingPage.allowed(req.getUrl())) return false;
                 promptLogin();
                 return true;
             }
@@ -135,12 +144,16 @@ public class PickupActivity extends Activity {
                     showResult("连接菜鸟失败，请检查网络后重试。", false);
             }
         });
-        page.loadUrl(SOURCE, Collections.singletonMap("Cache-Control", "no-cache"));
+        if (!warm) PendingPage.load(page);
+        else if (page.getUrl() != null && page.getUrl().startsWith("https://login.")) promptLogin();
         handler.postDelayed(timeout, 120_000);
         handler.postDelayed(() -> poll(page), 250);
     }
+    private void openNotices() { startActivity(new Intent(this, NoticeActivity.class)); }
     private void promptLogin() {
         if (showingLogin) return;
+        if (oldList != null) oldList.setVisibility(View.GONE);
+        getSharedPreferences("pickup",MODE_PRIVATE).edit().remove("list").remove("at").apply();
         status.setText("菜鸟需要验证登录，完成后即可继续查询。");
         login.setVisibility(View.VISIBLE);
     }
@@ -180,6 +193,10 @@ public class PickupActivity extends Activity {
                 if (stable >= 1 && total == expected && seen.size() == expected &&
                     (expected > 0 || view.optBoolean("empty"))) {
                     CookieManager.getInstance().flush();
+                    getSharedPreferences("pickup",MODE_PRIVATE).edit().putBoolean("used",true)
+                        .putLong("at",System.currentTimeMillis()).putString("list",String.join("\n", seen)).apply();
+                    android.util.Log.i("CampusPickupTime", "verified_ms=" +
+                            (SystemClock.elapsedRealtime()-queryStarted) + " preloaded=" + warm);
                     showResult("本次刷新完成 · 菜鸟待取 " + expected + " 件 · 已核对 " + seen.size() + " 个取件码", false); return;
                 }
                 if (++rounds >= 24) {
