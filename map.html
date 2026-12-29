@@ -1,111 +1,97 @@
 <!doctype html>
 <html lang="zh-CN">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#090b0d" />
-    <title>驿站地图 · 校园快递</title>
-    <link rel="stylesheet" href="style.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#090b0d">
+    <title>驿站位置总览 · 校园快递</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+      .overview-board {
+        margin: 0;
+        padding: 14px 8px 12px;
+        color: #203b35;
+        background: #f5f7f3;
+        border: 1px solid #cad6ce;
+        border-radius: 14px;
+        container-type: inline-size;
+      }
+      .overview-board figcaption {
+        margin: 0 4px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #ced9d4;
+        color: #566962;
+        font-size: 12px;
+      }
+      .station-row {
+        display: grid;
+        grid-template-columns: minmax(50px, 1.45fr) repeat(6, minmax(0, 1fr));
+        gap: clamp(2px, 0.9cqw, 8px);
+        align-items: start;
+        padding: clamp(24px, 8cqw, 48px) 0;
+      }
+      .station-tile {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 3px;
+        height: clamp(62px, 15cqw, 88px);
+        min-width: 0;
+        border: 1px solid #9bb2a6;
+        border-radius: 4px;
+        background: white;
+        font-size: clamp(11px, 3.2cqw, 18px);
+        font-weight: 650;
+        line-height: 1.2;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      .station-sf { background: #e3ece6; }
+      .station-main { height: clamp(94px, 23cqw, 135px); background: #235d54; border-color: #204e48; color: white; }
+      .station-main strong { font-size: clamp(14px, 3.9cqw, 23px); }
+      .station-main small { font-size: clamp(10px, 2.6cqw, 14px); font-weight: 450; color: #deeee6; }
+      .station-main:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+      .range-divider { color: #71867c; font-size: .8em; }
+      @container (min-width: 580px) {
+        .station-tile:not(.station-main) { flex-direction: row; gap: 1px; }
+      }
+      @media (min-width: 700px) {
+        .overview-page { --app-width: 840px; }
+        .overview-page .app-frame { display: flex; flex-direction: column; padding-bottom: 0; }
+        .overview-page .screen { flex: 1 0 auto; }
+        .overview-page .bottom-nav { left: auto; width: calc(100% + 36px); margin-inline: -18px; transform: none; }
+      }
+    </style>
   </head>
-  <body>
+  <body class="overview-page">
     <div class="app-frame">
       <header class="app-header">
-        <a class="brand" href="index.html" aria-label="返回首页">
-          <span class="brand-mark">取</span>
-          <span>校园快递</span>
-        </a>
-        <span class="header-status"><i></i>今日 3 件待取</span>
+        <a class="brand" href="index.html" aria-label="返回首页"><span class="brand-mark">取</span><span>校园快递</span></a>
+        <span class="header-status"><i></i>取件助手</span>
       </header>
-
-      <!-- 同学 C 负责本页：只在 main 里改功能 -->
-      <main id="app-content" class="screen" tabindex="-1">
+      <main class="screen" id="app-content">
         <div class="subscreen-head">
           <a class="back-button" href="index.html" aria-label="返回首页">‹</a>
-          <div>
-            <h1>驿站地图</h1>
-            <small>平面货架图，点选货架查看位置</small>
-          </div>
+          <h1>驿站位置总览</h1>
         </div>
-
-        <div class="map-toolbar">
-          <div class="zone-switch">
-            <button class="zone-button active" type="button">A 区</button>
-            <button class="zone-button" type="button">B 区</button>
+        <figure class="overview-board">
+          <figcaption>位置示意 · 非等比例</figcaption>
+          <div class="station-row">
+            <a class="station-tile station-main" href="main-station.html" aria-label="大驿站，查看站内货架图"><strong>大驿站</strong><small>看货架 ›</small></a>
+            <div class="station-tile station-sf"><span>顺丰</span><span>一号仓</span></div>
+            <div class="station-tile station-sf"><span>顺丰</span><span>二号仓</span></div>
+            <div class="station-tile"><span>302</span><span class="range-divider">–</span><span>314</span></div>
+            <div class="station-tile"><span>315</span><span class="range-divider">–</span><span>328</span></div>
+            <div class="station-tile"><span>329</span><span class="range-divider">–</span><span>340</span></div>
+            <div class="station-tile"><span>341</span><span class="range-divider">–</span><span>352</span></div>
           </div>
-          <div class="map-legend">
-            <span><i class="legend-dot blue"></i>已选</span>
-            <span><i class="legend-dot gray"></i>货架</span>
-          </div>
-        </div>
-
-        <div class="station-map" id="stationMap"></div>
-
-        <div class="map-summary">
-          <div><span>当前货架</span><strong id="selectedShelfLabel">A-03</strong></div>
-          <small id="selectedLayerLabel">夹层 2 · 18 格</small>
-        </div>
+        </figure>
       </main>
-
       <nav class="bottom-nav" aria-label="主导航">
         <a href="index.html"><span>⌂</span><small>首页</small></a>
-        <a href="map.html" class="active"><span>⌖</span><small>驿站地图</small></a>
+        <a href="map.html" class="active" aria-current="page"><span>⌖</span><small>驿站地图</small></a>
       </nav>
     </div>
-
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-    <script>
-      // 同学 C 的功能脚本写在这里
-      const shelfRows = [
-        ['A-01', 'A-02', 'A-03', 'A-04', 'A-05', 'A-06'],
-        ['A-07', 'A-08', 'A-09', 'A-10', 'A-11', 'A-12'],
-        ['A-13', 'A-14', 'A-15', 'A-16', 'A-17', 'A-18'],
-        ['A-19', 'A-20', 'A-21', 'A-22', 'A-23', 'A-24'],
-      ];
-
-      const selected = { shelf: 'A-03', layer: '夹层 2 · 18 格' };
-      const toast = document.getElementById('toast');
-      const stationMap = document.getElementById('stationMap');
-      const shelfLabel = document.getElementById('selectedShelfLabel');
-      const layerLabel = document.getElementById('selectedLayerLabel');
-
-      function showToast(message) {
-        toast.textContent = message;
-        toast.classList.add('visible');
-        clearTimeout(showToast.timer);
-        showToast.timer = setTimeout(() => toast.classList.remove('visible'), 2200);
-      }
-
-      function paintMap() {
-        stationMap.innerHTML = shelfRows.map((row, rowIndex) => `
-          <div class="map-row">
-            <span class="map-row-label">${rowIndex + 1} 排</span>
-            ${row.map((shelf) => `<button class="shelf-rect ${shelf === selected.shelf ? 'selected' : ''}" data-shelf="${shelf}" type="button">${shelf}</button>`).join('')}
-          </div>`).join('');
-      }
-
-      document.addEventListener('click', (event) => {
-        const shelfButton = event.target.closest('.shelf-rect');
-        if (shelfButton) {
-          const shelf = shelfButton.dataset.shelf;
-          selected.shelf = shelf;
-          selected.layer = `夹层 2 · ${Number(shelf.slice(2)) + 1} 格`;
-          paintMap();
-          shelfLabel.textContent = selected.shelf;
-          layerLabel.textContent = selected.layer;
-          showToast(`已选择 ${selected.shelf}`);
-          return;
-        }
-
-        const zoneButton = event.target.closest('.zone-button');
-        if (zoneButton) {
-          document.querySelectorAll('.zone-button').forEach((item) => item.classList.remove('active'));
-          zoneButton.classList.add('active');
-          showToast(zoneButton.textContent.trim() === 'B 区' ? 'B 区示意图将在后续补充' : '已切换到 A 区');
-        }
-      });
-
-      paintMap();
-    </script>
   </body>
 </html>

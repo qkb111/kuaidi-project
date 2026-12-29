@@ -1,0 +1,14 @@
+{
+  "name": "campus-express-relay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "校园快递取件码通知中继：手机 SQLite → HTTP → 网页 SSE",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/smoke.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
