@@ -2,50 +2,16 @@
 <html lang="zh-CN">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#090b0d" />
-    <title>身份码 · 校园快递</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="refresh" content="0; url=index.html#identity" />
+    <title>快拿快递 · 取件助手</title>
     <link rel="stylesheet" href="style.css" />
-    <style>
-      /* 身份码入口沿用公共主按钮，并将整行设为触控区域。 */
-      .barcode-open { display: grid; place-items: center; min-height: 48px; font-size: 16px; color: #090b0d; }
-      .barcode-open:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
-    </style>
   </head>
   <body>
     <div class="app-frame">
-      <header class="app-header">
-        <a class="brand" href="index.html" aria-label="返回首页">
-          <span class="brand-mark">取</span>
-          <span>校园快递</span>
-        </a>
-        <span class="header-status"><i></i>取件助手</span>
-      </header>
-
-      <!-- 同学 B 负责本页：只在 main 里改功能 -->
-      <main id="app-content" class="screen" tabindex="-1">
-        <div class="subscreen-head">
-          <a class="back-button" href="index.html" aria-label="返回首页">‹</a>
-          <div>
-            <h1>身份码</h1>
-            <small>条形码用于驿站出库身份验证</small>
-          </div>
-        </div>
-
-        <article class="detail-card">
-          <h2>菜鸟驿站</h2>
-          <a class="wide-action barcode-open" href="https://pages-fast.m.taobao.com/wow/z/uniapp/1011717/last-mile-fe/end-collect-platform/identity-code?spm=cn_end_pick_up.xiaoyuan.xiaoyuan.5&amp;x-ssr=true">打开淘宝身份码</a>
-          <p class="long-note">到出库机前，打开身份码扫码。若淘宝提示登录，请使用自己的账号。</p>
-        </article>
-      </main>
-
-      <nav class="bottom-nav" aria-label="主导航">
-        <a href="index.html"><span>⌂</span><small>首页</small></a>
-        <a href="map.html"><span>⌖</span><small>驿站地图</small></a>
-      </nav>
+      <p>这个功能已经并入首页一屏，正在为你打开……</p>
+      <p><a href="index.html#identity">如果没有自动跳转，点这里进入快拿快递</a></p>
     </div>
-
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
+    <script>window.location.replace('index.html#identity');</script>
   </body>
 </html>

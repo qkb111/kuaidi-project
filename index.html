@@ -3,75 +3,111 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#090b0d" />
-    <meta name="description" content="校园快递取件助手首页，集中展示取件码、身份码和驿站货架地图。" />
-    <title>校园快递 · 取件助手</title>
+    <meta name="theme-color" content="#171221" />
+    <meta name="description" content="快拿快递：待取包裹票夹、货架定位与身份码，一屏完成取件。" />
+    <title>快拿快递 · 取件助手</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
     <div class="app-frame">
-      <header class="app-header">
-        <a class="brand" href="index.html" aria-label="返回首页">
-          <span class="brand-mark">取</span>
-          <span>校园快递</span>
-        </a>
-        <span class="header-status"><i></i>取件助手</span>
+      <header class="topbar">
+        <span class="brand"><span class="brand-mark" aria-hidden="true">▦</span>快拿快递</span>
+        <span class="source-state" id="sourceState">本地数据</span>
+        <div class="warehouse-switch" role="tablist" aria-label="库区">
+          <button type="button" id="warehouseMain" class="active" aria-pressed="true">大库</button>
+          <button type="button" id="warehouseAnnex" aria-pressed="false">小库</button>
+        </div>
+        <button class="more-button" id="moreButton" type="button" aria-label="更多：添加包裹与连接设置">···</button>
       </header>
 
-      <main id="appRoot" tabindex="-1">
-        <section class="screen" aria-labelledby="homeTitle">
-          <div class="screen-top">
-            <div>
-              <p class="eyebrow">取快递 · 首页</p>
-              <h1 id="homeTitle">今天要拿哪一件？<br /><em>先看码，再看货架。</em></h1>
-            </div>
-            <div class="date-mark"><strong>13</strong>11 月</div>
+      <main>
+        <section aria-labelledby="walletTitle">
+          <div class="wallet-head">
+            <h1 id="walletTitle">待取包裹</h1>
+            <span class="count" id="parcelCount"></span>
+            <button class="refresh-button" id="refreshButton" type="button">↻ 刷新</button>
           </div>
+          <div class="ticket-list" id="ticketList"></div>
+          <div class="empty-wallet" id="emptyWallet" hidden>
+            <strong>还没有待取包裹</strong>
+            <p>把取件短信或通知粘贴进来识别，或连接手机通知自动同步；也可以先去菜鸟看待取列表。</p>
+            <button class="primary-action" id="emptyAdd" type="button">粘贴通知，识别取件码</button>
+            <a class="secondary-action" href="https://pages-fast.m.taobao.com/wow/z/uniapp/1100333/last-mile-fe/m-end-school-tab/home">打开菜鸟待取件</a>
+          </div>
+        </section>
 
-          <div class="module-list">
-            <a class="module-card" href="https://pages-fast.m.taobao.com/wow/z/uniapp/1100333/last-mile-fe/m-end-school-tab/home" aria-label="打开菜鸟待取件">
-              <div class="module-head">
-                <div class="module-title">
-                  <span class="module-icon amber">#</span>
-                  <div>
-                    <p class="module-label">取件码</p>
-                    <p class="module-subtitle">打开菜鸟驿站 · 查看待取列表</p>
-                  </div>
-                </div>
-                <span class="module-arrow">›</span>
-              </div>
-              <div class="map-card-footer"><strong>查看当前待取包裹</strong><span>去菜鸟 →</span></div>
-            </a>
-
-            <a class="module-card" href="barcode.html" aria-label="打开身份码页面">
-              <div class="module-head">
-                <div class="module-title">
-                  <span class="module-icon green">▥</span>
-                  <div>
-                    <p class="module-label">身份码</p>
-                    <p class="module-subtitle">打开淘宝 · 出示实时身份码</p>
-                  </div>
-                </div>
-                <span class="module-arrow">›</span>
-              </div>
-              <div class="map-card-footer"><strong>出库时打开</strong><span>亮码 →</span></div>
-            </a>
-
+        <section class="location-card" id="locationCard" aria-label="货架定位">
+          <div class="location-top">
+            <div>
+              <p class="location-zone" id="locationZone">大库</p>
+              <p class="location-rack" id="locationRack">选一件包裹</p>
+              <p class="location-layer" id="locationLayer"></p>
+              <p class="location-note" id="locationNote"></p>
+            </div>
+            <button class="shelf-figure" id="shelfFigure" type="button" aria-label="查看货架详情">
+              <span class="shelf-layers" id="shelfLayers"></span>
+              <span class="shelf-box" id="shelfBox"></span>
+            </button>
+          </div>
+          <div class="location-actions" id="locationActions"></div>
+          <div class="route-head">
+            <span class="direction" id="routeDirection">⌖ 入口在下方</span>
+            <button class="map-toggle" id="mapToggle" type="button">放大地图 ⤢</button>
+          </div>
+          <div class="plan-map" id="planMap">
+            <div class="plan-inner" id="planInner"></div>
+            <span class="entrance-label">↑ 入口</span>
           </div>
         </section>
       </main>
-
-      <nav class="bottom-nav" aria-label="主导航">
-        <a href="index.html" class="active"><span>⌂</span><small>首页</small></a>
-        <a href="map.html"><span>⌖</span><small>驿站地图</small></a>
-      </nav>
     </div>
 
-    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="identity-bar">
+      <button class="identity-button" id="identityButton" type="button">▥ 出示身份码</button>
+    </div>
 
-    <script>
-      const now = new Date();
-      document.querySelector('.date-mark').innerHTML = `<strong>${now.getDate()}</strong>${now.getMonth() + 1} 月`;
-    </script>
+    <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
+
+    <section class="sheet" id="identitySheet" hidden aria-label="身份码">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h2>身份码</h2><button class="sheet-close" type="button" data-close aria-label="关闭">✕</button></div>
+      <div class="identity-card">
+        <strong>菜鸟驿站 · 实时身份码</strong>
+        <span>身份码由淘宝实时签发，出库时打开扫码即可。<br />这里不展示演示条码，避免扫错码。</span>
+      </div>
+      <a class="primary-action" href="https://pages-fast.m.taobao.com/wow/z/uniapp/1011717/last-mile-fe/end-collect-platform/identity-code?spm=cn_end_pick_up.xiaoyuan.xiaoyuan.5&amp;x-ssr=true">打开淘宝身份码</a>
+      <a class="secondary-action" href="https://pages-fast.m.taobao.com/wow/z/uniapp/1100333/last-mile-fe/m-end-school-tab/home">打开菜鸟待取件</a>
+      <p class="note">若淘宝提示登录，请使用自己的账号。关闭后回到刚才的包裹定位。</p>
+    </section>
+
+    <section class="sheet" id="moreSheet" hidden aria-label="添加包裹与连接设置">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h2>添加包裹</h2><button class="sheet-close" type="button" data-close aria-label="关闭">✕</button></div>
+      <textarea id="pickupText" placeholder="把短信或通知全文粘贴到这里，例如：&#10;【菜鸟驿站】您有包裹到站，取件码为 2-3-05025，请及时领取"></textarea>
+      <button class="primary-action" id="parsePickup" type="button">识别并加入票夹</button>
+      <a class="secondary-action" href="https://pages-fast.m.taobao.com/wow/z/uniapp/1100333/last-mile-fe/m-end-school-tab/home">去菜鸟看待取列表</a>
+      <h3 class="section-title">手机通知自动同步</h3>
+      <p class="note" id="relayStatus">未连接。配置中继后，手机通知里的取件码会自动进票夹。</p>
+      <label>中继地址<input id="relayUrl" type="url" placeholder="https://relay.example.com" autocomplete="off" /></label>
+      <label>访问令牌<input id="relayToken" type="password" placeholder="RELAY_TOKEN" autocomplete="off" /></label>
+      <button class="secondary-action" id="relaySave" type="button">保存并连接</button>
+      <p class="note">地址和令牌只保存在本机浏览器。线上页面（HTTPS）须填 HTTPS 中继；本地调试可用 http://localhost:8787。</p>
+    </section>
+
+    <section class="sheet" id="rackSheet" hidden aria-label="货架详情">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head"><h2 id="rackSheetTitle">货架详情</h2><button class="sheet-close" type="button" data-close aria-label="关闭">✕</button></div>
+      <p class="note" id="rackSheetNote"></p>
+      <div class="layer-picker" id="layerPicker" aria-label="选择层数"></div>
+      <div class="rack-detail-nav">
+        <button class="chip-button" id="prevParcel" type="button">上一件</button>
+        <span class="layer-text" id="rackSheetLayer"></span>
+        <button class="chip-button" id="nextParcel" type="button">下一件</button>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="js/pickup-parser.js"></script>
+    <script src="js/app.js"></script>
   </body>
 </html>

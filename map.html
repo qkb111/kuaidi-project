@@ -1,97 +1,17 @@
 <!doctype html>
 <html lang="zh-CN">
   <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#090b0d">
-    <title>驿站位置总览 · 校园快递</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-      .overview-board {
-        margin: 0;
-        padding: 14px 8px 12px;
-        color: #203b35;
-        background: #f5f7f3;
-        border: 1px solid #cad6ce;
-        border-radius: 14px;
-        container-type: inline-size;
-      }
-      .overview-board figcaption {
-        margin: 0 4px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid #ced9d4;
-        color: #566962;
-        font-size: 12px;
-      }
-      .station-row {
-        display: grid;
-        grid-template-columns: minmax(50px, 1.45fr) repeat(6, minmax(0, 1fr));
-        gap: clamp(2px, 0.9cqw, 8px);
-        align-items: start;
-        padding: clamp(24px, 8cqw, 48px) 0;
-      }
-      .station-tile {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-direction: column;
-        gap: 3px;
-        height: clamp(62px, 15cqw, 88px);
-        min-width: 0;
-        border: 1px solid #9bb2a6;
-        border-radius: 4px;
-        background: white;
-        font-size: clamp(11px, 3.2cqw, 18px);
-        font-weight: 650;
-        line-height: 1.2;
-        font-variant-numeric: tabular-nums;
-        white-space: nowrap;
-      }
-      .station-sf { background: #e3ece6; }
-      .station-main { height: clamp(94px, 23cqw, 135px); background: #235d54; border-color: #204e48; color: white; }
-      .station-main strong { font-size: clamp(14px, 3.9cqw, 23px); }
-      .station-main small { font-size: clamp(10px, 2.6cqw, 14px); font-weight: 450; color: #deeee6; }
-      .station-main:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
-      .range-divider { color: #71867c; font-size: .8em; }
-      @container (min-width: 580px) {
-        .station-tile:not(.station-main) { flex-direction: row; gap: 1px; }
-      }
-      @media (min-width: 700px) {
-        .overview-page { --app-width: 840px; }
-        .overview-page .app-frame { display: flex; flex-direction: column; padding-bottom: 0; }
-        .overview-page .screen { flex: 1 0 auto; }
-        .overview-page .bottom-nav { left: auto; width: calc(100% + 36px); margin-inline: -18px; transform: none; }
-      }
-    </style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta http-equiv="refresh" content="0; url=index.html" />
+    <title>快拿快递 · 取件助手</title>
+    <link rel="stylesheet" href="style.css" />
   </head>
-  <body class="overview-page">
+  <body>
     <div class="app-frame">
-      <header class="app-header">
-        <a class="brand" href="index.html" aria-label="返回首页"><span class="brand-mark">取</span><span>校园快递</span></a>
-        <span class="header-status"><i></i>取件助手</span>
-      </header>
-      <main class="screen" id="app-content">
-        <div class="subscreen-head">
-          <a class="back-button" href="index.html" aria-label="返回首页">‹</a>
-          <h1>驿站位置总览</h1>
-        </div>
-        <figure class="overview-board">
-          <figcaption>位置示意 · 非等比例</figcaption>
-          <div class="station-row">
-            <a class="station-tile station-main" href="main-station.html" aria-label="大驿站，查看站内货架图"><strong>大驿站</strong><small>看货架 ›</small></a>
-            <div class="station-tile station-sf"><span>顺丰</span><span>一号仓</span></div>
-            <div class="station-tile station-sf"><span>顺丰</span><span>二号仓</span></div>
-            <div class="station-tile"><span>302</span><span class="range-divider">–</span><span>314</span></div>
-            <div class="station-tile"><span>315</span><span class="range-divider">–</span><span>328</span></div>
-            <div class="station-tile"><span>329</span><span class="range-divider">–</span><span>340</span></div>
-            <div class="station-tile"><span>341</span><span class="range-divider">–</span><span>352</span></div>
-          </div>
-        </figure>
-      </main>
-      <nav class="bottom-nav" aria-label="主导航">
-        <a href="index.html"><span>⌂</span><small>首页</small></a>
-        <a href="map.html" class="active" aria-current="page"><span>⌖</span><small>驿站地图</small></a>
-      </nav>
+      <p>这个功能已经并入首页一屏，正在为你打开……</p>
+      <p><a href="index.html">如果没有自动跳转，点这里进入快拿快递</a></p>
     </div>
+    <script>window.location.replace('index.html');</script>
   </body>
 </html>
