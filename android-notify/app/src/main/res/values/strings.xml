@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">取件码通知转发</string>
+    <string name="service_label">取件码通知转发</string>
+    <string name="intro">不 root、不上传通知原文。只在本机提取取件码，把码、来源、地点发送到你自己配置的 relay。</string>
+    <string name="status_unknown">通知使用权：检查中…</string>
+    <string name="open_settings">打开通知使用权设置</string>
+    <string name="hint_url">relay 地址，例如 http://192.168.1.10:8787</string>
+    <string name="hint_token">访问令牌（RELAY_TOKEN）</string>
+    <string name="save">保存</string>
+    <string name="privacy_note">隐私说明：本应用只读取通知标题/正文用于本机解析，不保存原文、不写日志、不接入任何统计 SDK。请只连接你自己控制的中继服务器；公网使用请务必 HTTPS。</string>
+</resources>

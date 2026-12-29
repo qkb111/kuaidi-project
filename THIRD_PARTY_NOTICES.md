@@ -13,8 +13,10 @@
 
 - `js/pickup-parser.js`：由上游 `PickupExtractor.java`（四层判定、语义排除、地点提取）和
   `ExtractorRules.java`（规则编译）移植为 JavaScript；规则数据来自上游 `rules/rules.json` v14。
+- `android-notify/app/src/main/java/com/campusexpress/notify/PickupCodeExtractor.java`：
+  同一套算法的 Java 精简实现（去掉 Android 依赖与用户规则），供免 root 监听 App 使用。
 - 修改内容：去掉 Android 依赖（Context、日志、规则热更新、通知 Hook、用户自定义规则），
-  保留提取算法与判定顺序；补充浏览器/Node 双端导出。
+  保留提取算法与判定顺序；补充浏览器/Node 双端导出与 JVM 测试。
 - 上游作者未对本移植版本背书。
 
 ### MIT License 全文

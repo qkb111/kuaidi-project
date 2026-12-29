@@ -49,6 +49,7 @@ python -m http.server 8000
 
 - 网页入口：[notify.html](notify.html)
 - 中继服务、手机端桥接与部署说明：[relay/README.md](relay/README.md)
+- 免 root 方案（通知监听 App）：[android-notify/](android-notify/README.md)
 
 ### 取件码识别引擎
 
